@@ -1,0 +1,73 @@
+# Dokploy Deployment Configuration for ShoppingKH Backend
+# This file configures the deployment settings for Dokploy
+
+name: shoppingkh-backend
+type: docker-compose
+
+# Build settings
+build:
+  context: .
+  dockerfile: Dockerfile
+
+# Environment variables
+env:
+  - name: DB_HOST
+    value: postgres
+  - name: DB_PORT
+    value: "5432"
+  - name: DB_USER
+    value: postgres
+  - name: DB_PASSWORD
+    value: "${DB_PASSWORD}"
+  - name: DB_NAME
+    value: telegram_mini_app
+  - name: DB_SSLMODE
+    value: disable
+  - name: PORT
+    value: "8080"
+  - name: APP_ENV
+    value: production
+
+# Port mappings
+ports:
+  - "8080:8080"
+
+# Health check
+healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 40s
+
+# Resource limits
+resources:
+  limits:
+    memory: 512M
+    cpus: "0.5"
+  reservations:
+    memory: 256M
+    cpus: "0.25"
+
+# Restart policy
+restart: unless-stopped
+
+# Volumes (if needed)
+volumes:
+  - name: postgres_data
+    driver: local
+
+# Networks
+networks:
+  - name: shoppingkh-network
+    driver: bridge
+
+# Dependencies
+depends_on:
+  - postgres
+
+# Labels
+labels:
+  - "project=shoppingkh"
+  - "service=backend"
+  - "environment=production"
